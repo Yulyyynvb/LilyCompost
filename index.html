@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Compostera IoT - Panel de Control</title>
+  
+  <!-- Configuración PWA (Aplicación Web) -->
+  <meta name="theme-color" content="#2e7d32">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/628/628324.png">
+
+  <style>
+    :root {
+      --primary: #2e7d32;
+      --bg: #f4f7f6;
+      --card-bg: #ffffff;
+      --text: #333333;
+      --alert: #d32f2f;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background-color: var(--bg);
+      margin: 0;
+      padding: 15px;
+      color: var(--text);
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      background: var(--card-bg);
+      padding: 20px;
+      border-radius: 16px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    h1 {
+      text-align: center;
+      color: var(--primary);
+      font-size: 1.5rem;
+      margin-top: 0;
+    }
+
+    .status-badge {
+      display: block;
+      text-align: center;
+      padding: 6px;
+      border-radius: 20px;
+      background: #e8f5e9;
+      color: var(--primary);
+      font-weight: bold;
+      font-size: 0.85rem;
+      margin-bottom: 20px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: #fafafa;
+      padding: 15px;
+      border-radius: 12px;
+      text-align: center;
+      border: 1px solid #e0e0e0;
+    }
+
+    .card h3 {
+      margin: 0;
+      font-size: 0.85rem;
+      color: #666;
+      text-transform: uppercase;
+    }
+
+    .card .value {
+      font-size: 1.6rem;
+      font-weight: bold;
+      margin-top: 5px;
+      color: #111;
+    }
+
+    .controls {
+      background: #f9f9f9;
+      padding: 15px;
+      border-radius: 12px;
+      border: 1px solid #eee;
+    }
+
+    .controls h2 {
+      font-size: 1.1rem;
+      margin-top: 0;
+      color: #444;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+    }
+
+    button {
+      flex: 1;
+      padding: 12px;
+      font-size: 0.95rem;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background 0.2s;
+    }
+
+    .btn-auto { background: #1976d2; color: white; }
+    .btn-on { background: #388e3c; color: white; }
+    .btn-off { background: #d32f2f; color: white; }
+
+    button:active {
+      opacity: 0.8;
+    }
+
+    .alert-box {
+      display: none;
+      background: #ffebee;
+      color: var(--alert);
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #ffcdd2;
+      margin-top: 15px;
+      text-align: center;
+      font-weight: bold;
+      font-size: 0.9rem;
+    }
+
+    /* PWA Manifest dinámico */
+    #pwa-notice {
+      text-align: center;
+      font-size: 0.75rem;
+      color: #888;
+      margin-top: 15px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>🌱 Compostera IoT</h1>
+  <span class="status-badge" id="modoState">MODO: AUTOMÁTICO</span>
+
+  <div class="grid">
+    <div class="card">
+      <h3>Temperatura</h3>
+      <div class="value" id="tempVal">-- °C</div>
+    </div>
+    <div class="card">
+      <h3>Humedad</h3>
+      <div class="value" id="humVal">-- %</div>
+    </div>
+    <div class="card">
+      <h3>Ventilador</h3>
+      <div class="value" id="ventVal">--</div>
+    </div>
+    <div class="card">
+      <h3>Bombillo</h3>
+      <div class="value" id="bombVal">--</div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <h2>Control de Operación</h2>
+    <div class="btn-group">
+      <button class="btn-auto" onclick="setModo('AUTOMATICO')">🔄 Activar Modo Automático</button>
+      
+      <div class="row">
+        <button class="btn-on" onclick="control('VENTILADOR', true)">💨 Vent. ON</button>
+        <button class="btn-off" onclick="control('VENTILADOR', false)">💨 Vent. OFF</button>
+      </div>
+      
+      <div class="row">
+        <button class="btn-on" onclick="control('BOMBILLO', true)">💡 Calef. ON</button>
+        <button class="btn-off" onclick="control('BOMBILLO', false)">💡 Calef. OFF</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="alertBox" class="alert-box">
+    ⚠️ ALERTA: ¡Temperatura fuera del rango óptimo (35°C - 50°C)!
+  </div>
+
+  <div id="pwa-notice">
+    Proyecto Escolar - Grado 11 | ESP32 & Google Sheets
+  </div>
+</div>
+
+<script>
+  // URL de tu Google Apps Script
+  const API_URL = "https://script.google.com/macros/s/AKfycbz_REEMPLAZA_CON_TU_ID_AQUI/exec";
+
+  // Lectura en tiempo real de los datos
+  async function actualizarPanel() {
+    try {
+      const res = await fetch(API_URL);
+      const data = await res.json();
+
+      document.getElementById('tempVal').innerText = data.temperatura + " °C";
+      document.getElementById('humVal').innerText = data.humedad + " %";
+      document.getElementById('ventVal').innerText = data.ventilador;
+      document.getElementById('bombVal').innerText = data.bombillo;
+      document.getElementById('modoState').innerText = "MODO: " + data.modo;
+
+      // Control de Alertas visuales
+      const temp = parseFloat(data.temperatura);
+      if (temp > 50 || temp < 35) {
+        document.getElementById('alertBox').style.display = 'block';
+      } else {
+        document.getElementById('alertBox').style.display = 'none';
+      }
+    } catch (err) {
+      console.log("Esperando conexión con la API...");
+    }
+  }
+
+  // Comandos para los botones
+  function setModo(modo) {
+    alert("Modo cambiado a: " + modo);
+    // Aquí puedes enviar la instrucción mediante petición POST si habilitaste la escritura
+  }
+
+  function control(dispositivo, estado) {
+    alert(dispositivo + " cambiado a: " + (estado ? "ENCENDIDO" : "APAGADO"));
+  }
+
+  // Refrescar cada 5 segundos
+  setInterval(actualizarPanel, 5000);
+  actualizarPanel();
+</script>
+
+</body>
+</html>
